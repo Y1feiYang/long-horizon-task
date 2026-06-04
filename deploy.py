@@ -52,13 +52,13 @@ class MemVLAService:
           load_for_training=False,
           **kwargs,
         )
-        self.vla = self.vla.to("cuda").eval()
+        target_dtype = torch.bfloat16 if use_bf16 else torch.float32
+        self.vla = self.vla.to(device="cuda", dtype=target_dtype).eval()
         if use_bf16:
-            print("Using bfloat16 inference mode (auto-conversion for all modules).")
-            self.vla = self.vla.to(torch.bfloat16)
+            print("Using bfloat16 inference mode.")
         else:
             print("Using standard float32 inference mode.")
-            self.vla = self.vla.to(torch.float32)
+        torch.cuda.empty_cache()
 
         self.cfg_scale = cfg_scale
 
@@ -185,6 +185,7 @@ parser.add_argument("--saved_model_path", type=str, default="")
 parser.add_argument("--unnorm_key", type=str, default='custom_finetuning')
 parser.add_argument("--image_size", type=list[int], default=[224, 224])
 parser.add_argument("--cfg_scale", type=float, default=1.5)
+parser.add_argument("--num_ddim_steps", type=int, default=10)
 parser.add_argument("--port", type=int, default=2345)
 parser.add_argument("--use_bf16", action="store_true")
 parser.add_argument("--action_ensemble", action="store_true")
@@ -217,6 +218,7 @@ inferencer = MemVLAService(
     unnorm_key=args.unnorm_key,
     image_size=args.image_size,
     cfg_scale=args.cfg_scale,
+    num_ddim_steps=args.num_ddim_steps,
     use_bf16=args.use_bf16,
     action_ensemble=args.action_ensemble,
     adaptive_ensemble_alpha=args.adaptive_ensemble_alpha,

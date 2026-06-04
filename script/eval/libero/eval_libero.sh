@@ -56,6 +56,7 @@ for ckpt_path in "${ckpt_list[@]}"; do
     --unnorm_key ${unnorm_key} \
     --adaptive_ensemble_alpha 0.1 \
     --cfg_scale 1.5 \
+    --use_bf16 \
     --port ${port} \
     --action_chunking \
     --action_chunking_window ${action_chunking_window} &
